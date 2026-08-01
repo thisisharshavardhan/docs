@@ -40,6 +40,7 @@ The version that proves the bundle works and gives us our first paying users.
   - Layout selector — pick from pre-built Forza layouts
   - **Tweak UI** — sensitivity, deadzone, pedal curve, invert — for the pre-built layouts
   - QR-pairing with the PC
+  - **Platform note**: iOS is best-effort — the Flutter developer has occasional Mac access only. If iOS slips, v1 launches Android-only and iOS follows in v2. See [`../architecture/development-workflow.md`](../architecture/development-workflow.md) for the team-and-platform story.
 - **PC relay (Rust, Windows)**
   - ViGEmBus virtual Xbox 360 controller
   - Local WebSocket server for the phone

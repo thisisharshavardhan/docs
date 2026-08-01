@@ -10,6 +10,49 @@ How the team (you, solo) develops a Windows-targeting PC relay on Linux, gets a 
 
 > **Why this doc exists:** the PC relay is a Windows binary that depends on a Windows kernel driver. The user is on Linux (Fedora). Most people assume that means you can't develop on Linux. The opposite is true — you can write and unit-test ~95% of the relay on Linux. The final 10% (game integration, driver install, installer build) needs Windows.
 
+## Team and ownership
+
+The project is a collaboration. Roles are split as follows.
+
+**You (project lead)** own:
+
+- Product, design, and vision
+- All `docs/` (this repo) — the source of truth
+- Rust PC relay (`PC-SOFTWARE/`)
+- Backend (when build starts)
+- v1 launch and go-to-market
+
+**Your teammate** owns:
+
+- The Flutter phone app (iOS + Android)
+- App Store / Play Store submissions and account setup
+- Their own internal dev environment (IDE, simulators, devices)
+- The phone app's release cadence
+
+**Platform notes for the teammate:**
+
+- iOS is a v1 target, but your teammate has **occasional Mac access only** (borrowed, rented, or similar). iOS work proceeds best-effort; if it slips, **v1 launches Android-only** and iOS follows in v2 via a borrowed Mac, MacStadium, or a paid CI service (Codemagic, AppCircle). This is the agreed fallback; no panic if iOS trails by a few weeks.
+- Android has no such constraint — full Linux workflow with USB device passthrough or emulator.
+
+**Docs location — single source of truth:**
+
+- All design notes, ADRs, and contract changes live in **this `docs/` repo**. Your teammate files PRs here for their notes, their own ADRs (phone-app decisions), and any cross-cutting design.
+- The teammate does **not** keep a separate docs repo. Cross-references in this repo are the only place contracts (layout file format, WebSocket protocol) live.
+- The user is the default reviewer on teammate's doc PRs.
+
+**Shared / cross-team concerns** (where you both have input):
+
+- **The layout file format** ([`./layout-file-format.md`](./layout-file-format.md)) — the contract that defines what the phone renders. The teammate consumes this spec on the Dart side; you write the parser on the Rust side. **Lock the spec together** before either side writes code against it.
+- **The WebSocket protocol** ([`./websocket-protocol.md`](./websocket-protocol.md)) — the wire format between phone and PC. Teammate implements the Dart client; you implement the Rust server. **Lock the protocol together** before either side writes code.
+- **Telemetry UI design** — the RPM bar, gear indicator, tire-temp widget. Design is yours (in `vision/scope.md` and the layout spec); implementation is theirs.
+
+**Communication expectations:**
+
+- Whenever either side changes a contract, **update the doc first, then code**. The docs are the source of truth.
+- The teammate files issues against this docs repo when something is unclear.
+- The teammate is in the loop on any change to the layout file format or the WebSocket protocol — those are the two contracts that bind us.
+- When in doubt, push a doc PR and tag the other person. The cost of "I wrote this against an outdated spec" is much higher than the cost of a doc review.
+
 ## The honest split
 
 | What | Linux | Windows | Notes |
