@@ -1,0 +1,237 @@
+{
+  "layoutVersion": {
+    "spec": "1.0.0",
+    "schema": "https://simracing.app/schemas/layout/v1.0.0"
+  },
+  "metadata": {
+    "id": "forza-default",
+    "name": "Forza Default",
+    "description": "Standard layout for Forza Horizon 5 and Forza Motorsport. Right-hand throttle, left-hand brake, 450-degree wheel with exponential steering curve.",
+    "tags": ["forza", "default", "casual"],
+    "createdAt": "2026-08-01T00:00:00Z",
+    "updatedAt": "2026-08-01T00:00:00Z"
+  },
+  "author": {
+    "id": "system",
+    "name": "Built-in",
+    "verified": true
+  },
+  "gameBinding": {
+    "gameId": "forza-horizon-5",
+    "versionRange": ">=1.0.0 <2.0.0",
+    "requiredCapabilities": [
+      "speed", "rpm", "gear", "tire-temp"
+    ]
+  },
+  "referenceFrame": {
+    "width": 1000,
+    "height": 1000,
+    "orientation": "portrait",
+    "safeArea": {
+      "top": 0.04,
+      "right": 0.0,
+      "bottom": 0.04,
+      "left": 0.0
+    }
+  },
+  "defaultStyle": {
+    "color": "#2a2a3a",
+    "borderColor": "#4a4a6a",
+    "borderWidth": 2,
+    "opacity": 0.92
+  },
+  "controls": [
+    {
+      "id": "wheel",
+      "kind": "wheel",
+      "geometry": {
+        "x": 0.5,
+        "y": 0.4,
+        "width": 0.42,
+        "height": 0.42,
+        "anchor": { "x": 0.5, "y": 0.5 },
+        "zOrder": 1
+      },
+      "style": {
+        "color": "#3a3a5a",
+        "borderColor": "#5a5a8a",
+        "borderWidth": 3,
+        "icon": "wheel"
+      },
+      "binding": {
+        "xboxInput": "LX",
+        "kind": "axis-1d",
+        "curve": { "type": "exponential", "exponent": 1.5 },
+        "deadzone": { "min": 0.05, "max": 0.95, "type": "axial" },
+        "hysteresis": 0.01
+      },
+      "behavior": {
+        "maxRotation": 450,
+        "springBack": true,
+        "springBackStiffness": 0.85
+      }
+    },
+    {
+      "id": "brake",
+      "kind": "pedal",
+      "geometry": {
+        "x": 0.78,
+        "y": 0.75,
+        "width": 0.18,
+        "height": 0.22,
+        "anchor": { "x": 0.5, "y": 0.5 },
+        "zOrder": 2
+      },
+      "style": {
+        "color": "#aa3a3a",
+        "borderColor": "#cc5a5a",
+        "label": "Brake"
+      },
+      "binding": {
+        "xboxInput": "LT",
+        "kind": "axis-1d",
+        "curve": { "type": "exponential", "exponent": 2.0 },
+        "deadzone": { "min": 0.05, "max": 1.0, "type": "axial" }
+      },
+      "behavior": {
+        "axis": "vertical",
+        "pressure": true
+      }
+    },
+    {
+      "id": "gas",
+      "kind": "pedal",
+      "geometry": {
+        "x": 0.22,
+        "y": 0.75,
+        "width": 0.18,
+        "height": 0.22,
+        "anchor": { "x": 0.5, "y": 0.5 },
+        "zOrder": 2
+      },
+      "style": {
+        "color": "#3aaa3a",
+        "borderColor": "#5acc5a",
+        "label": "Gas"
+      },
+      "binding": {
+        "xboxInput": "RT",
+        "kind": "axis-1d",
+        "curve": { "type": "exponential", "exponent": 2.0 },
+        "deadzone": { "min": 0.05, "max": 1.0, "type": "axial" }
+      },
+      "behavior": {
+        "axis": "vertical",
+        "pressure": true
+      }
+    },
+    {
+      "id": "paddle-up",
+      "kind": "paddle",
+      "geometry": {
+        "x": 0.95,
+        "y": 0.42,
+        "width": 0.06,
+        "height": 0.10,
+        "anchor": { "x": 0.5, "y": 0.5 },
+        "zOrder": 3
+      },
+      "style": {
+        "color": "#3a3a5a",
+        "icon": "arrow-up"
+      },
+      "binding": {
+        "xboxInput": "A",
+        "kind": "button"
+      }
+    },
+    {
+      "id": "paddle-down",
+      "kind": "paddle",
+      "geometry": {
+        "x": 0.95,
+        "y": 0.54,
+        "width": 0.06,
+        "height": 0.10,
+        "anchor": { "x": 0.5, "y": 0.5 },
+        "zOrder": 3
+      },
+      "style": {
+        "color": "#3a3a5a",
+        "icon": "arrow-down"
+      },
+      "binding": {
+        "xboxInput": "X",
+        "kind": "button"
+      }
+    },
+    {
+      "id": "handbrake",
+      "kind": "button",
+      "geometry": {
+        "x": 0.5,
+        "y": 0.92,
+        "width": 0.20,
+        "height": 0.08,
+        "anchor": { "x": 0.5, "y": 0.5 },
+        "zOrder": 2
+      },
+      "style": {
+        "color": "#aa8a3a",
+        "borderColor": "#ccaa5a",
+        "label": "Handbrake"
+      },
+      "binding": {
+        "xboxInput": "RB",
+        "kind": "button"
+      },
+      "behavior": {
+        "holdToEngage": true
+      }
+    },
+    {
+      "id": "pause",
+      "kind": "button",
+      "geometry": {
+        "x": 0.06,
+        "y": 0.06,
+        "width": 0.10,
+        "height": 0.07,
+        "anchor": { "x": 0, "y": 0 },
+        "zOrder": 4
+      },
+      "style": {
+        "color": "#3a3a3a",
+        "borderColor": "#5a5a5a",
+        "label": "Pause",
+        "fontSize": 12
+      },
+      "binding": {
+        "xboxInput": "START",
+        "kind": "button"
+      }
+    },
+    {
+      "id": "view",
+      "kind": "button",
+      "geometry": {
+        "x": 0.94,
+        "y": 0.06,
+        "width": 0.10,
+        "height": 0.07,
+        "anchor": { "x": 1, "y": 0 },
+        "zOrder": 4
+      },
+      "style": {
+        "color": "#3a3a3a",
+        "borderColor": "#5a5a5a",
+        "label": "View",
+        "fontSize": 12
+      },
+      "binding": {
+        "xboxInput": "BACK",
+        "kind": "button"
+      }
+    }
+  ]
+}

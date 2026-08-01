@@ -12,16 +12,14 @@ Things we have not yet decided. When an open question closes, it gets promoted t
 
 ### 1. Layout file format spec
 
-The exact JSON schema for layouts. Fields:
+**Status:** Drafted. See [`architecture/layout-file-format.md`](./architecture/layout-file-format.md) for the full spec, [`architecture/layout.schema.json`](./architecture/layout.schema.json) for the formal JSON Schema 2020-12 definition, and [`architecture/example-forza-default.json`](./architecture/example-forza-default.json) for a worked example.
 
-- Geometry (position, size, rotation, snap grid, anchor).
-- Visual style (color, icon, label, transparency).
-- Input mapping (which Xbox input — A, B, X, Y, LB, RB, LT, RT, LStick X/Y, RStick X/Y, DPad, Start, Back, Guide).
-- Behavior (sensitivity, deadzone, curve, invert, hysteresis).
-- Game binding (game_id, version range, required capability bitset).
-- Author / visibility / share metadata.
+**TBDs the user should weigh in on (called out at the bottom of the spec):**
 
-**Why it matters:** the layout file is the API between phone, PC, and backend. Get it right and the rest is implementation. **TBD — design needed before any layout code is written.**
+- `gameId` registry — who owns it, where it lives.
+- Custom curve presets — ship a `curvePresets[]` or force users to author from scratch.
+- Telemetry capability naming — flat (`speed`, `rpm`) vs namespaced (`vehicle.speed`).
+- Schema URI hosting — when do we register `simracing.app`?
 
 ### 2. WebSocket protocol envelope
 

@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simracing.app/schemas/layout/v1.0.0",
+  "title": "Layout File",
+  "description": "A phone-side controller UI for a sim racing gamepad. v1.0.0.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "layoutVersion",
+    "metadata",
+    "author",
+    "gameBinding",
+    "referenceFrame",
+    "controls"
+  ],
+  "properties": {
+    "layoutVersion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spec", "schema"],
+      "properties": {
+        "spec": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "description": "Semver of the spec this file conforms to."
+        },
+        "schema": {
+          "type": "string",
+          "format": "uri",
+          "description": "Resolvable URI to the JSON Schema for this spec version."
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Unique slug for this layout. Stable across versions."
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 30 },
+          "maxItems": 20
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "verified": { "type": "boolean", "default": false }
+      }
+    },
+    "gameBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gameId", "versionRange", "requiredCapabilities"],
+      "properties": {
+        "gameId": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Identifier from the game registry (e.g. 'forza-horizon-5')."
+        },
+        "versionRange": {
+          "type": "string",
+          "description": "Semver range, e.g. '>=1.0.0 <2.0.0'."
+        },
+        "requiredCapabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "speed", "rpm", "max-rpm", "gear",
+              "throttle", "brake", "clutch", "steering",
+              "g-force-longitudinal", "g-force-lateral", "g-force-vertical",
+              "tire-temp", "tire-pressure", "tire-slip", "tire-load", "suspension-travel",
+              "fuel-level", "fuel-capacity",
+              "lap", "best-lap", "last-lap", "sector-times",
+              "position", "lap-distance", "session-state", "flags"
+            ]
+          }
+        }
+      }
+    },
+    "referenceFrame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "orientation"],
+      "properties": {
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "orientation": { "type": "string", "enum": ["portrait", "landscape"] },
+        "safeArea": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "top": { "type": "number", "minimum": 0, "maximum": 1 },
+            "right": { "type": "number", "minimum": 0, "maximum": 1 },
+            "bottom": { "type": "number", "minimum": 0, "maximum": 1 },
+            "left": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      }
+    },
+    "defaultStyle": { "$ref": "#/$defs/style" },
+    "controls": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": { "$ref": "#/$defs/control" }
+    }
+  },
+  "$defs": {
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "geometry", "binding"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Unique within the layout. Used as a handle in the editor."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["wheel", "pedal", "paddle", "button", "stick"]
+        },
+        "geometry": { "$ref": "#/$defs/geometry" },
+        "style": { "$ref": "#/$defs/style" },
+        "binding": { "$ref": "#/$defs/binding" },
+        "behavior": { "$ref": "#/$defs/behavior" }
+      }
+    },
+    "geometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "width", "height"],
+      "properties": {
+        "x": { "type": "number", "minimum": 0, "maximum": 1, "description": "Center X in normalized coords." },
+        "y": { "type": "number", "minimum": 0, "maximum": 1, "description": "Center Y in normalized coords." },
+        "width": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "height": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "anchor": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "x": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.5 },
+            "y": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.5 }
+          }
+        },
+        "rotation": { "type": "number", "minimum": -360, "maximum": 360, "default": 0 },
+        "zOrder": { "type": "integer", "default": 0 }
+      }
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "color": { "type": "string", "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$" },
+        "borderColor": { "type": "string", "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$" },
+        "borderWidth": { "type": "integer", "minimum": 0, "maximum": 32 },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "icon": { "type": "string" },
+        "label": { "type": "string", "maxLength": 50 },
+        "fontSize": { "type": "integer", "minimum": 8, "maximum": 96 },
+        "highlightColor": { "type": "string", "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$" }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["xboxInput", "kind"],
+      "properties": {
+        "xboxInput": {
+          "type": "string",
+          "enum": [
+            "A", "B", "X", "Y",
+            "LB", "RB", "LT", "RT",
+            "LX", "LY", "RX", "RY",
+            "DPAD_UP", "DPAD_DOWN", "DPAD_LEFT", "DPAD_RIGHT",
+            "START", "BACK", "GUIDE"
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["button", "axis-1d", "axis-2d"]
+        },
+        "curve": { "$ref": "#/$defs/curve" },
+        "deadzone": { "$ref": "#/$defs/deadzone" },
+        "invert": { "type": "boolean", "default": false },
+        "hysteresis": { "type": "number", "minimum": 0, "maximum": 0.5, "default": 0 }
+      }
+    },
+    "curve": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "type": "string", "enum": ["linear", "exponential", "custom-bezier"] },
+        "exponent": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10,
+          "description": "Used when type='exponential'. y = x^exponent."
+        },
+        "controlPoints": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": { "type": "number", "minimum": 0, "maximum": 1 }
+          },
+          "description": "Used when type='custom-bezier'. Each point is [x, y] in 0-1."
+        }
+      }
+    },
+    "deadzone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min", "max"],
+      "properties": {
+        "min": { "type": "number", "minimum": 0, "maximum": 1, "default": 0 },
+        "max": { "type": "number", "minimum": 0, "maximum": 1, "default": 1 },
+        "type": { "type": "string", "enum": ["axial", "radial"], "default": "axial" }
+      }
+    },
+    "behavior": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxRotation": { "type": "number", "exclusiveMinimum": 0, "maximum": 1080 },
+        "springBack": { "type": "boolean", "default": true },
+        "springBackStiffness": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.8 },
+        "axis": { "type": "string", "enum": ["vertical", "horizontal"], "default": "vertical" },
+        "pressure": { "type": "boolean", "default": true },
+        "holdToEngage": { "type": "boolean", "default": false },
+        "repeatOnHold": { "type": "boolean", "default": false },
+        "repeatIntervalMs": { "type": "integer", "minimum": 16, "maximum": 5000, "default": 100 }
+      }
+    }
+  }
+}
