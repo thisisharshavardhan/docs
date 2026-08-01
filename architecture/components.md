@@ -33,11 +33,13 @@ What each of the three components owns, and what it does **not** own. Boundary d
 
 ### Constraints
 
-- **Memory:** <50MB RAM at idle, <150MB during a session.
-- **CPU:** <1% at idle, <5% during a session on a modern quad-core.
-- **Install size:** <30MB executable, plus the signed `vigembus.sys`.
+- **Memory (RSS):** <30MB at idle, <60MB during a session.
+- **CPU:** <0.5% at idle, <3% during a session (60–120 Hz GamepadState, 60 Hz telemetry) on a modern dual-core.
+- **Install size:** <25MB total (binary + HIDMaestro user-mode artifacts + driver install).
 - **Cold start:** <2 seconds to "ready to pair" state.
-- **Single binary.** No external runtime. No Electron. No Node.
+- **Single binary.** No external runtime. No Electron. No Node. No kernel driver. (HIDMaestro is user-mode; we don't ship a `.sys` file.)
+
+These numbers are realistic for the new stack (tokio + tokio-tungstenite + HIDMaestro + bytemuck zero-copy on the hot path) — see [`./pc-tech-stack.md`](./pc-tech-stack.md#performance-budget) for the derivation and the benchmarking plan that will verify them.
 
 ## Phone App (Flutter, iOS + Android)
 

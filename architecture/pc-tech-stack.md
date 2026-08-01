@@ -409,7 +409,59 @@ tempfile = "3"
 
 Compare to the original estimate (with ViGEmBus + EV cert) of **~$400/yr**. **HIDMaestro saves ~$280/yr** and eliminates the entire driver-signing pipeline.
 
-## 10. What this commits us to
+## 10. Performance budget
+
+Realistic numbers for the new stack. These are the targets we hit and verify with the benchmarking plan below.
+
+| Scenario | CPU | RAM (RSS) |
+| --- | --- | --- |
+| **Idle** (paired, no game running) | 0.1–0.3% | 15–30 MB |
+| **Session** (60–120 Hz GamepadState, 60 Hz telemetry, 5 Hz heartbeat) | 1–3% | 30–60 MB |
+| Worst case (2 phones paired, double the rate) | 4–6% | 50–80 MB |
+
+**Disk footprint**: ~15–30 MB total install (5–15 MB Rust binary, 5–10 MB HIDMaestro user-mode artifacts, plus a few KB of config and a few MB of logs).
+
+**Why the new architecture is materially lighter than the old one:**
+
+- The old design had Rust layout parsing, binding resolution, curve math, wheel accumulator, and deadzone math all on the PC. All of that is now on the phone.
+- The hot path is **just submit 14 bytes to HIDMaestro** — no decode, no math, no allocation. `bytemuck` makes the read a zero-copy cast.
+- HIDMaestro is user-mode; no kernel memory, no testsigning mode.
+- tokio is event-loop based; no busy-waiting, no GC pauses.
+
+**Comparison to competitors:**
+
+| Product | RAM (session) | CPU (session) |
+| --- | --- | --- |
+| **Our relay (target)** | 30–60 MB | 1–3% |
+| SimHub | 100–300 MB | 2–5% |
+| reWASD | ~50 MB | <1% |
+| Parsec | 100–200 MB | 2–5% |
+
+We should land 3–5× lighter than SimHub, the closest "lives in your tray while you race" competitor.
+
+**Hardware floor:** effectively zero. Any Windows 10 1809+ / Windows 11 PC with a dual-core CPU and 50 MB free RAM can run the relay. The constraint is the game (Forza) and the GPU, not the relay.
+
+### Benchmarking plan
+
+These numbers are targets, not measurements. The benchmarking happens in three phases:
+
+**Phase 0 (foundation):**
+- Build with `release` profile, `strip = true`, `lto = true`, `panic = "abort"`. Measure binary size with `cargo bloat`.
+- Run the empty binary, measure RSS via `/proc/<pid>/status` (Linux) and `Get-Process` (Windows).
+
+**Phase 1 (WS server + GamepadState):**
+- v0.1 spike: synthetic GamepadState at 120Hz, measure RSS + CPU%.
+- Use `cargo-nextest` integration test that runs for 5 minutes and reports `metrics::histogram!` percentiles.
+
+**Phase 4 (Windows integration):**
+- Real Windows VM with Forza running. Measure RSS, CPU%, frame drops over a 30-minute session.
+- Add the numbers to a `BENCHMARKS.md` so users can see real-world performance.
+
+**CI integration:**
+- `cargo bloat --release` on every PR, fail if binary size grows by >10%.
+- A nightly job that runs the spike and reports RSS, fail if it exceeds 60 MB.
+
+## 11. What this commits us to
 
 - The `VirtualGamepad` trait abstraction (unchanged).
 - The `HidMaestroGamepad` Windows impl (~200 lines of FFI binding).
@@ -417,14 +469,16 @@ Compare to the original estimate (with ViGEmBus + EV cert) of **~$400/yr**. **HI
 - The 4-workflow CI setup.
 - `cargo-nextest` + `proptest` + `mockall` for testing.
 - `tracing` + `metrics` + `posthog` for observability.
+- The performance budget above (15–30 MB RSS idle, 30–60 MB during session, <3% CPU).
 
-## 11. TBDs for the user
+## 12. TBDs for the user
 
 - **HIDMaestro vs waiting for a Rust SDK** — HIDMaestro doesn't have an official Rust SDK. We write our own ~200-line FFI binding. Acceptable trade, or do you want to wait for community SDK activity? (None in progress as of 2026-08.) My recommendation: write the binding ourselves. It's a one-time cost.
 - **`cargo-dist`** — a newer tool that generates installers + uploads to GitHub Releases. Could replace our hand-rolled WiX 4 + release workflow. Worth evaluating but not blocking.
 - **OpenTelemetry SDK** — Traces API is still Beta in 2026. Skip until stable. Use `tracing` + `metrics` + PostHog for v1.
 - **iOS / macOS CI** — skip for v1. The relay is Windows-only.
 - **Custom Kernel Signers via WDAC** — for enterprise customers who want to pin our EV cert as a kernel signer. Niche; defer to v2+.
+- **Performance regression threshold** — how strict should the CI gate be? Recommend: `>10% binary size growth` or `>60 MB RSS` fails the build. Looser?
 
 ## Related
 
