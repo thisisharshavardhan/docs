@@ -19,6 +19,7 @@ Numbered decision records (ADR-style). Each captures one locked decision, the al
 | [0007](./0007-auth-local-pair-only.md) | v1 ships with local-pair-only auth — login is for cloud features, not for play | **Accepted** |
 | [0008](./0008-pricing-model.md) | Pricing model (A vs B vs C) — three structures documented; pick is deferred | **Deferred** |
 | [0009](./0009-forza-version-target.md) | v1 supports Forza Horizon 5 + Forza Motorsport (2023) on current + n-1 builds; no FM7 / FH4 / cloud / console | **Accepted** |
+| [0010](./0010-input-architecture.md) | Phone does the layout math and sends final `GamepadState`; PC just submits to ViGEmBus | **Accepted** |
 
 ## Format
 

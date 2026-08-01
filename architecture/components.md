@@ -16,17 +16,18 @@ What each of the three components owns, and what it does **not** own. Boundary d
 - **Local WebSocket server** that the phone connects to over the LAN. Owns the port, the protocol, the handshake.
 - **QR code generator** that encodes a one-time pairing token + the local address.
 - **Pairing token validation** — short-lived, scoped to the local network, optionally exchanged with the backend for account-bound pairing.
+- **Gamepad state submitter** — receives `GamepadState` frames from the phone and submits them byte-for-byte to ViGEmBus. **No translation, no math — just forwards** (per [decision 0010](../decisions/0010-input-architecture.md)).
 - **Forza telemetry listener** (v1) — UDP socket on `127.0.0.1:5300`, parses the Forza "sled" packet, normalizes to `TelemetryFrame`, forwards to the connected phone.
-- **Layout executor** — receives input events from the phone, maps them to virtual Xbox input events per the active layout's mapping rules.
 - **Process detection** — knows whether Forza is running, which game is the active layout's target, and surfaces that to the phone so the UI can show the right state.
 - **Auto-update** — a small, signed updater. The driver update is a separate, more careful flow.
-- **Crash safety** — if it dies mid-game, the virtual gamepad must release cleanly so the user is not stuck with a phantom controller.
+- **Crash safety** — if it dies mid-game, the virtual gamepad must release cleanly so the user is not stuck with a phantom controller. Sends a neutral gamepad state on disconnect.
 - **Tray UI** — minimal. Show status, current game, latency. Almost no settings.
 
 ### Does **not** own
 
 - Account storage (backend's job).
-- Layout content beyond the active one (backend stores, phone produces/edits).
+- Layout file format interpretation, binding resolution, curve math, deadzone handling, wheel accumulator, pedal pressure mapper (all phone's job — see [decision 0010](../decisions/0010-input-architecture.md)).
+- Layout content storage (backend's job for the metadata index; phone's job for the active layout).
 - Rendering or visualization of anything (phone's job).
 - Game logic (the game's job).
 
@@ -43,7 +44,8 @@ What each of the three components owns, and what it does **not** own. Boundary d
 ### Owns
 
 - **The controller UI** — the wheel, pedals, paddles, buttons, HUD. The thing the user actually touches.
-- **Touch and sensor input** — captures pointer events on the wheel/pedals, runs sensitivity / deadzone / curve math, emits Xbox-input-shaped events.
+- **Touch and sensor input** — captures pointer events on the wheel/pedals.
+- **The entire layout engine** — file format parser, binding resolver (control id → Xbox input), curve math (linear / exponential / bezier), deadzone handling, wheel rotation accumulator (signed-delta → absolute), pedal pressure mapper. **The phone is the controller** (per [decision 0010](../decisions/0010-input-architecture.md)). The phone emits the final `GamepadState` over WebSocket.
 - **WebSocket client** to the PC relay. Owns the connection lifecycle, heartbeat, reconnection, latency measurement.
 - **Layout library UI** — list, search, download, activate layouts.
 - **Tweak UI** (v1) — sensitivity, deadzone, pedal curve, invert, color theme. Per-layout overrides.
@@ -101,8 +103,8 @@ What each of the three components owns, and what it does **not** own. Boundary d
 
 | Contract | Producer | Consumer | Format (current thinking) |
 | --- | --- | --- | --- |
-| **Phone ↔ PC WebSocket protocol** | Phone (input), PC (telemetry) | Phone (telemetry), PC (input) | Binary, length-prefixed, schema-versioned. **TBD — see [`open-questions.md`](../open-questions.md).** |
-| **Layout file format** | Phone (editor v2), Backend (curated v1) | Phone (renderer), PC (executor) | JSON, versioned, schema-validated. **TBD — see [`open-questions.md`](../open-questions.md).** |
+| **Phone ↔ PC WebSocket protocol** | Phone (`GamepadState`), PC (telemetry) | Phone (telemetry), PC (`GamepadState` submit) | Binary, schema-versioned. **v2.0** — phone does the math, PC just executes. See [`./websocket-protocol.md`](./websocket-protocol.md). |
+| **Layout file format** | Phone (editor + runtime parser) | Phone (renderer + layout engine) | JSON, versioned, schema-validated. Interpreted entirely by the phone. See [`./layout-file-format.md`](./layout-file-format.md). |
 | **Phone ↔ Backend API** | Both | Both | REST or gRPC. **TBD stack.** |
 | **PC ↔ Backend API** | Both | Both | Same API as phone. Auth via device token issued at first run. |
 | **Forza UDP packet** | Forza | PC | 324 bytes, fixed format. Documented; see [`../research/telemetry-specs.md`](../research/telemetry-specs.md). |

@@ -8,7 +8,7 @@ last-updated: 2026-08-01
 
 Three scenarios cover ~all the data motion in the system: **pairing**, **play**, and **layout sync**. Cold paths (auth, layout download, updates) are sketched briefly at the end.
 
-> **Status:** Sequence shapes are firm. Exact message payloads and protocol bytes are TBD and live in [`open-questions.md`](../open-questions.md).
+> **Status:** Sequence shapes are firm. The exact WebSocket message envelope is now documented in [`./websocket-protocol.md`](./websocket-protocol.md) (v2.0 — phone does the math, PC just executes).
 
 ## Scenario 1 — Pairing (first-time)
 
@@ -48,7 +48,7 @@ sequenceDiagram
 
 ## Scenario 2 — Play (the hot path)
 
-This is the steady-state loop while the user is driving. Everything here is local — no backend in the loop.
+This is the steady-state loop while the user is driving. Everything here is local — no backend in the loop. The phone is the controller; the PC is a transparent bridge (per [decision 0010](../decisions/0010-input-architecture.md)).
 
 ```mermaid
 sequenceDiagram
@@ -58,10 +58,11 @@ sequenceDiagram
   participant Ga as Forza
 
   loop 60-120 Hz (touch rate)
-    Ph->>Ph: capture pointer / sensor events
-    Ph->>Ph: apply deadzone, sensitivity, curve, layout mapping
-    Ph->>PC: input event (binary frame)
-    PC->>PC: map to Xbox input per active layout
+    Ph->>Ph: touch + sensor events
+    Ph->>Ph: layout engine — binding, curves, deadzones, wheel accumulator
+    Ph->>Ph: compute final GamepadState
+    Ph->>PC: GamepadState (binary frame, 14 bytes)
+    PC->>PC: submit to ViGEmBus (no transformation)
     PC->>Ga: XInput submit (via ViGEmBus driver)
   end
 
@@ -80,9 +81,11 @@ sequenceDiagram
 
 **Key properties:**
 
-- **Two unidirectional streams** over a single WebSocket: phone→PC for input, PC→phone for telemetry. Bidirectional WS is fine; the streams are just logically separate.
-- **Input events** are emitted at touch rate — up to 120Hz on modern phones, usually throttled to 60–120Hz before send.
-- **Telemetry frames** arrive at the game-side rate (60Hz for Forza).
+- **The phone is the controller.** All layout binding, curve math, deadzone handling, wheel accumulation, and pedal pressure mapping happens on the phone. The phone emits the final `GamepadState`.
+- **The PC is a transparent bridge.** It receives `GamepadState` and submits it byte-for-byte to ViGEmBus. No translation. No math. No layout knowledge.
+- **Two unidirectional streams** over a single WebSocket: phone→PC for `GamepadState`, PC→phone for `TelemetryFrame`. Bidirectional WS is fine; the streams are just logically separate.
+- **`GamepadState` frames** are emitted at touch rate — up to 120Hz on modern phones, usually throttled to 60–120Hz before send. Each frame is 14 bytes; at 120Hz that's 1.7KB/s.
+- **`TelemetryFrame` frames** arrive at the game-side rate (60Hz for Forza). Each frame is 50 bytes; at 60Hz that's 3KB/s.
 - **Heartbeat** is a separate, low-rate stream for connection liveness and latency measurement.
 - **Latency budget:** phone-to-game <20ms median. We will publish this number.
 
@@ -135,8 +138,4 @@ None of these are on the hot path. They can be slow, queued, and retried.
 
 ## What's TBD in this doc
 
-- Exact WebSocket message envelope (length prefix, schema versioning, error framing).
-- Reconnection strategy details (exponential backoff bounds, max session resumption window).
-- Whether the QR URL is a custom scheme, a Universal Link, or plain HTTPS.
-
-These live in [`open-questions.md`](../open-questions.md).
+- Whether the QR URL is a custom scheme, a Universal Link, or plain HTTPS. (The WebSocket message envelope and reconnection strategy have been moved to [`./websocket-protocol.md`](./websocket-protocol.md) — they're no longer TBD here.)
