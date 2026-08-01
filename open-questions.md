@@ -35,13 +35,17 @@ Things we have not yet decided. When an open question closes, it gets promoted t
 
 ### 3. Backend tech stack
 
-- Language: Rust (axum / actix) vs Go vs Node (Fastify/Nest) vs Python (FastAPI).
-- Database: Postgres + Redis (sessions) is a safe default. Anything else?
-- Auth: roll-our-own with JWT vs Auth0 vs Clerk vs Supabase Auth.
-- File storage for layouts (S3-compatible).
-- Hosting: single-VM vs containers vs serverless.
+**Status:** Drafted. See [`architecture/backend.md`](./architecture/backend.md) for the full recommendation.
 
-**Why it matters:** the backend is the smallest component in v1 but the most chosen. **TBD — needs research + decision before backend build.**
+**Recommended stack:** Go (Echo) + Postgres (Fly) + Upstash Redis + Clerk (auth) + Tigris (S3-compatible storage) + Fly.io (hosting) + PostHog (analytics). **Total v1 cost: ~$35–40/mo** at small scale.
+
+**TBDs the user should weigh in on (called out at the bottom of the spec):**
+
+- **Clerk vs Supabase Auth** — Clerk for UX (hosted sign-in page, polished Apple Sign-In), Supabase for cost and data ownership. Default: Clerk.
+- **Fly region** — default `iad` (Virginia) for US, `fra` for Europe. Defer multi-region.
+- **PostHog self-host vs cloud** — cloud for v1.
+- **Email provider** — Resend for v1, switch to SES at 100K+ emails/mo.
+- **Are you Rust-strong or Rust-light?** — affects whether to reconsider Go vs Rust for code reuse with the PC relay.
 
 ### 4. Specific Forza version target at launch
 
