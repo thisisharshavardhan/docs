@@ -64,6 +64,7 @@ If we get this right, the rest of the system is implementation. The current thin
 - [`development-workflow.md`](./development-workflow.md) — Linux-dev / Windows-deploy workflow, VM setup, cross-compile, test matrix
 - [`pc-relay-build-plan.md`](./pc-relay-build-plan.md) — the build sequence for the PC relay: workspace, traits, phases, parallel work with the Flutter teammate, dependencies, time estimate
 - [`pc-tech-stack.md`](./pc-tech-stack.md) — the 2026 Rust tech stack: tokio + WebSocket, HIDMaestro virtual gamepad, Windows distribution, testing, observability, CI/CD
+- [`pc-tech-design.md`](./pc-tech-design.md) — the full tech design of the PC software in one place: architecture, traits, data structures, protocol, distribution, performance
 
 ## Design principles (inform the whole system)
 
