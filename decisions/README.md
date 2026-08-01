@@ -17,6 +17,7 @@ Numbered decision records (ADR-style). Each captures one locked decision, the al
 | [0005](./0005-telemetry-ui-in-v1.md) | Telemetry on the wheel UI is in scope for v1 (display only, no haptics) | **Accepted** |
 | [0006](./0006-layout-editor-deferred-to-v2.md) | Full layout editor is v2; v1 ships pre-built layouts + tweak UI | **Accepted** |
 | [0007](./0007-auth-local-pair-only.md) | v1 ships with local-pair-only auth — login is for cloud features, not for play | **Accepted** |
+| [0008](./0008-pricing-model.md) | Pricing model (A vs B vs C) — three structures documented; pick is deferred | **Deferred** |
 
 ## Format
 

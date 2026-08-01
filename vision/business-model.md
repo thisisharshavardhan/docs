@@ -131,6 +131,8 @@ For modeling revenue:
 
 A base-case model: **10,000 active sim-racer users in year 1, 5% conversion = 500 Pro users × $39 lifetime = $19,500.** Affiliate and coaching stack on top in years 1–2. Year 2–3 layer (team tools, white-label) is where the meaningful revenue ceiling sits.
 
-## Open
+## Decision status
 
-**Pick the structure: A, B, or C.** My recommendation is A. Once decided, this becomes `decisions/0008-pricing-model.md`.
+**Deferred.** The three structures (A, B, C) are documented above. The final pick is intentionally parked — see [`decisions/0008-pricing-model.md`](../decisions/0008-pricing-model.md) for the full deferred-decision record and the recommended revisit window.
+
+The system is being built flexibly to support all three, so we don't need to pick one to start.

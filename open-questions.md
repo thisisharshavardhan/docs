@@ -8,22 +8,6 @@ last-updated: 2026-08-01
 
 Things we have not yet decided. When an open question closes, it gets promoted to a decision record in [`decisions/`](./decisions/).
 
-## Researched — awaiting user call
-
-These items have been researched; the decision is waiting on the user.
-
-### A. Business model (researched 2026-08-01)
-
-The pricing and revenue model has been researched across three briefs:
-
-- **Pricing benchmarks** — sim racing tools, controller remappers (reWASD is the key comp), premium tool anchors, conversion expectations
-- **Smart revenue streams** — 13 streams surveyed, 4 recommended for first 1–2 years
-- **Anti-patterns and ethical monetization** — 17 anti-patterns to avoid, 5-bullet monetization code
-
-See [`vision/business-model.md`](./vision/business-model.md) for the synthesis and the recommended structure, and [`research/pricing-and-revenue.md`](./research/pricing-and-revenue.md) for the full research record.
-
-**Decision needed:** pick the pricing structure (A: free + $39 lifetime Pro, B: $4.99/mo + $79 lifetime, C: $29.99 lifetime + marketplace). **Recommendation: A.** Once decided, this becomes `decisions/0008-pricing-model.md`.
-
 ## In flight (need user input)
 
 ### 1. Layout file format spec
