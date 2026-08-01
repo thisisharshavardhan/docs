@@ -63,6 +63,7 @@ If we get this right, the rest of the system is implementation. The current thin
 - [`forza-version-target.md`](./forza-version-target.md) — which Forza builds v1 supports
 - [`development-workflow.md`](./development-workflow.md) — Linux-dev / Windows-deploy workflow, VM setup, cross-compile, test matrix
 - [`pc-relay-build-plan.md`](./pc-relay-build-plan.md) — the build sequence for the PC relay: workspace, traits, phases, parallel work with the Flutter teammate, dependencies, time estimate
+- [`pc-tech-stack.md`](./pc-tech-stack.md) — the 2026 Rust tech stack: tokio + WebSocket, HIDMaestro virtual gamepad, Windows distribution, testing, observability, CI/CD
 
 ## Design principles (inform the whole system)
 

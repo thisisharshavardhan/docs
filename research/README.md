@@ -15,6 +15,10 @@ Four research streams back the technology decisions. Each is a standalone brief.
 | [Mobile framework](./mobile-framework.md) | React Native vs Flutter for a real-time controller UI | Picks the phone app's framework |
 | [Telemetry specs](./telemetry-specs.md) | Public telemetry APIs across the major racing sims, plus the recommended abstraction | Defines the telemetry layer shape so adding sims is cheap |
 | [Pricing and revenue](./pricing-and-revenue.md) | Pricing benchmarks across sim racing tools, controller remappers, and premium tools; 13 smart revenue streams; 17 anti-patterns + the 5-bullet monetization code | Backs the [`../vision/business-model.md`](../vision/business-model.md) synthesis and recommendations |
+| [Async + WebSocket + JSON (2026)](./async-ws-json-2026-brief.md) | tokio + tokio-tungstenite + serde_json + bytemuck for the hot path | Backs the async/WS section of [`../architecture/pc-tech-stack.md`](../architecture/pc-tech-stack.md) |
+| [Windows distribution (2026)](./windows-distribution-2026-brief.md) | WiX 4, Azure Artifact Signing, self_update, trayicon, sysinfo, cross-compile pipeline | Backs the distribution section of [`../architecture/pc-tech-stack.md`](../architecture/pc-tech-stack.md) |
+| [Testing, observability, CI/CD (2026)](./testing-obs-ci-2026-brief.md) | cargo-nextest, proptest, mockall, wiremock, tracing, metrics, PostHog, 4 GitHub Actions workflows | Backs the testing + CI section of [`../architecture/pc-tech-stack.md`](../architecture/pc-tech-stack.md) |
+| [Virtual gamepad deep-dive (2026)](./virtual-gamepad-2026-brief.md) | ViGEmBus is dead (LizardByte archived 2025). HIDMaestro (UMDF2 user-mode) is the new recommendation. Saves $700/yr + signing complexity. | Backs [`../decisions/0011-hidmaestro-virtual-gamepad.md`](../decisions/0011-hidmaestro-virtual-gamepad.md) |
 
 ## How to read these
 

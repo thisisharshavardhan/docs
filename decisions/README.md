@@ -12,14 +12,15 @@ Numbered decision records (ADR-style). Each captures one locked decision, the al
 | --- | --- | --- |
 | [0001](./0001-rust-for-pc.md) | Rust for the PC relay | **Accepted** |
 | [0002](./0002-flutter-for-mobile.md) | Flutter for the phone app | **Accepted** |
-| [0003](./0003-vigembus-virtual-gamepad.md) | ViGEmBus (LizardByte fork) as the virtual gamepad, via `vigem-rust` | **Accepted** |
+| [0003](./0003-vigembus-virtual-gamepad.md) | ViGEmBus (LizardByte fork) as the virtual gamepad, via `vigem-rust` — **superseded by 0011** (HIDMaestro) | **Superseded** |
 | [0004](./0004-telemetry-abstraction.md) | Trait-based `TelemetrySource` abstraction with normalized `TelemetryFrame` | **Accepted** |
 | [0005](./0005-telemetry-ui-in-v1.md) | Telemetry on the wheel UI is in scope for v1 (display only, no haptics) | **Accepted** |
 | [0006](./0006-layout-editor-deferred-to-v2.md) | Full layout editor is v2; v1 ships pre-built layouts + tweak UI | **Accepted** |
 | [0007](./0007-auth-local-pair-only.md) | v1 ships with local-pair-only auth — login is for cloud features, not for play | **Accepted** |
 | [0008](./0008-pricing-model.md) | Pricing model (A vs B vs C) — three structures documented; pick is deferred | **Deferred** |
 | [0009](./0009-forza-version-target.md) | v1 supports Forza Horizon 5 + Forza Motorsport (2023) on current + n-1 builds; no FM7 / FH4 / cloud / console | **Accepted** |
-| [0010](./0010-input-architecture.md) | Phone does the layout math and sends final `GamepadState`; PC just submits to ViGEmBus | **Accepted** |
+| [0010](./0010-input-architecture.md) | Phone does the layout math and sends final `GamepadState`; PC just submits to the virtual gamepad | **Accepted** |
+| [0011](./0011-hidmaestro-virtual-gamepad.md) | HIDMaestro (UMDF2 user-mode) replaces ViGEmBus; saves $700/yr EV cert + signing complexity | **Accepted** |
 
 ## Format
 

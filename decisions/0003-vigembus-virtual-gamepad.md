@@ -1,10 +1,12 @@
 ---
 title: "0003 — ViGEmBus (LizardByte Fork) as the Virtual Gamepad"
-status: accepted
+status: superseded
 last-updated: 2026-08-01
 ---
 
 # 0003 — ViGEmBus (LizardByte Fork) as the Virtual Gamepad
+
+> **Status: SUPERSEDED by [decision 0011 — HIDMaestro as the virtual gamepad](./0011-hidmaestro-virtual-gamepad.md).** Both the upstream `nefarius/ViGEmBus` (archived 2023-11-02) and the `LizardByte` fork (archived 2025-08-21) are dead. HIDMaestro emerged as a 2026 alternative that eliminates the kernel-driver signing cost and risk surface. See [the deep brief](../research/virtual-gamepad-2026-brief.md) for the evidence.
 
 ## Status
 

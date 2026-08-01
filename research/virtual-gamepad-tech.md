@@ -1,12 +1,16 @@
 ---
 title: Virtual Gamepad Tech on Windows from Rust
-status: complete
+status: superseded
 last-updated: 2026-08-01
 ---
 
 # Virtual Gamepad Tech on Windows from Rust
 
-How a small Rust binary on Windows appears to games as a virtual Xbox 360 / Xbox One controller. The state of the art in 2026.
+> **Status: SUPERSEDED.** This brief was the original (June 2026) research. It recommended ViGEmBus (LizardByte fork) + `vigem-rust`. **Both repos have since been archived** (LizardByte in 2025-08, upstream Nefarius in 2023-11). See the **deep-dive 2026 brief at [`./virtual-gamepad-2026-brief.md`](./virtual-gamepad-2026-brief.md)** for the current state. The current decision is [HIDMaestro](../decisions/0011-hidmaestro-virtual-gamepad.md), not ViGEmBus.
+
+## Historical content (kept for the record)
+
+The original analysis from June 2026. Out of date. Do not use for new decisions.
 
 ## The library choice: ViGEmBus
 
