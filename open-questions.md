@@ -23,12 +23,15 @@ Things we have not yet decided. When an open question closes, it gets promoted t
 
 ### 2. WebSocket protocol envelope
 
-- Binary vs JSON.
-- Length prefix, schema versioning, error framing.
-- Per-frame type tags (input vs telemetry vs heartbeat vs control).
-- Reconnection strategy (exponential backoff bounds, max session resumption window).
+**Status:** Drafted. See [`architecture/websocket-protocol.md`](./architecture/websocket-protocol.md) for the full spec — framing, frame catalog, hot-path encoding, control plane, reconnection, backpressure, security, worked binary examples, and Rust/Dart implementation notes.
 
-**Why it matters:** the hot-path protocol. **TBD — design needed before the relay can speak to the phone.**
+**TBDs the user should weigh in on (called out at the bottom of the spec):**
+
+- Session resumption window (currently 30s sketch).
+- `seq` field size — 16-bit or 32-bit.
+- MAC algorithm — HMAC-SHA256 or BLAKE3.
+- Reserve `HapticEvent` frame type now for v2 cleanliness.
+- Backpressure telemetry — surface frame-drop rate in the UI, or keep in logs.
 
 ### 3. Backend tech stack
 
