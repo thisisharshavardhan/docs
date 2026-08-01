@@ -62,6 +62,7 @@ If we get this right, the rest of the system is implementation. The current thin
 - [`backend.md`](./backend.md) — backend tech stack (Go, Postgres, Clerk, Fly, Tigris)
 - [`forza-version-target.md`](./forza-version-target.md) — which Forza builds v1 supports
 - [`development-workflow.md`](./development-workflow.md) — Linux-dev / Windows-deploy workflow, VM setup, cross-compile, test matrix
+- [`pc-relay-build-plan.md`](./pc-relay-build-plan.md) — the build sequence for the PC relay: workspace, traits, phases, parallel work with the Flutter teammate, dependencies, time estimate
 
 ## Design principles (inform the whole system)
 
