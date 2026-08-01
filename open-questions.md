@@ -49,13 +49,9 @@ Things we have not yet decided. When an open question closes, it gets promoted t
 
 ### 4. Specific Forza version target at launch
 
-Forza Horizon 5 and Forza Motorsport (2023) are the targets. But:
+**Status:** Decided. See [`architecture/forza-version-target.md`](./architecture/forza-version-target.md) for the full spec, and [`decisions/0009-forza-version-target.md`](./decisions/0009-forza-version-target.md) for the formal ADR (Accepted).
 
-- Are we launching on the *current* version, or do we commit to a specific version?
-- How do we handle Forza patches that change the telemetry packet? (Forza is well-behaved; this is unlikely to be a problem, but it is a question.)
-- Do we support the older "Forza Motorsport 7" too? The packet format is similar but not identical.
-
-**Why it matters:** scope discipline. **Recommendation:** commit to Forza Horizon 5 + Forza Motorsport (2023), track the current patch as "supported," do not add FM7 in v1.
+**TL;DR:** v1 supports Forza Horizon 5 + Forza Motorsport (2023), on current + n-1 builds. No FM7, no FH4, no cloud gaming, no consoles. 7-day best-effort SLA for telemetry-breaking patches. `compatibility.json` shipped with every PC relay release for the phone UI to render green/yellow/red status.
 
 ## Designed but not yet decided (closeable in one round)
 
