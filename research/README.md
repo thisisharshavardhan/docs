@@ -19,6 +19,7 @@ Four research streams back the technology decisions. Each is a standalone brief.
 | [Windows distribution (2026)](./windows-distribution-2026-brief.md) | WiX 4, Azure Artifact Signing, self_update, trayicon, sysinfo, cross-compile pipeline | Backs the distribution section of [`../architecture/pc-tech-stack.md`](../architecture/pc-tech-stack.md) |
 | [Testing, observability, CI/CD (2026)](./testing-obs-ci-2026-brief.md) | cargo-nextest, proptest, mockall, wiremock, tracing, metrics, PostHog, 4 GitHub Actions workflows | Backs the testing + CI section of [`../architecture/pc-tech-stack.md`](../architecture/pc-tech-stack.md) |
 | [Virtual gamepad deep-dive (2026)](./virtual-gamepad-2026-brief.md) | ViGEmBus is dead (LizardByte archived 2025). HIDMaestro (UMDF2 user-mode) is the new recommendation. Saves $700/yr + signing complexity. | Backs [`../decisions/0011-hidmaestro-virtual-gamepad.md`](../decisions/0011-hidmaestro-virtual-gamepad.md) |
+| [HIDMaestro deep-dive (2026)](./hidmaestro-deep-dive-2026.md) | **Canonical reference.** 12,500+ words covering project facts, architecture, API surface, all 228 profiles, installation, performance, limitations, 15 use cases, integration patterns (C# / Rust / Python / C++), comparisons, security, community, roadmap. | Backs the implementation in [`../architecture/pc-tech-stack.md`](../architecture/pc-tech-stack.md) and the binding work in [`../architecture/pc-relay-build-plan.md`](../architecture/pc-relay-build-plan.md) |
 
 ## How to read these
 
