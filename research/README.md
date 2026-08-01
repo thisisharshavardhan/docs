@@ -14,6 +14,7 @@ Four research streams back the technology decisions. Each is a standalone brief.
 | [Virtual gamepad tech](./virtual-gamepad-tech.md) | ViGEmBus on Windows from Rust, driver signing, latency | Locks the PC-side input injection approach + flags the EV-cert cost |
 | [Mobile framework](./mobile-framework.md) | React Native vs Flutter for a real-time controller UI | Picks the phone app's framework |
 | [Telemetry specs](./telemetry-specs.md) | Public telemetry APIs across the major racing sims, plus the recommended abstraction | Defines the telemetry layer shape so adding sims is cheap |
+| [Pricing and revenue](./pricing-and-revenue.md) | Pricing benchmarks across sim racing tools, controller remappers, and premium tools; 13 smart revenue streams; 17 anti-patterns + the 5-bullet monetization code | Backs the [`../vision/business-model.md`](../vision/business-model.md) synthesis and recommendations |
 
 ## How to read these
 

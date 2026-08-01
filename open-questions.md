@@ -8,18 +8,25 @@ last-updated: 2026-08-01
 
 Things we have not yet decided. When an open question closes, it gets promoted to a decision record in [`decisions/`](./decisions/).
 
+## Researched — awaiting user call
+
+These items have been researched; the decision is waiting on the user.
+
+### A. Business model (researched 2026-08-01)
+
+The pricing and revenue model has been researched across three briefs:
+
+- **Pricing benchmarks** — sim racing tools, controller remappers (reWASD is the key comp), premium tool anchors, conversion expectations
+- **Smart revenue streams** — 13 streams surveyed, 4 recommended for first 1–2 years
+- **Anti-patterns and ethical monetization** — 17 anti-patterns to avoid, 5-bullet monetization code
+
+See [`vision/business-model.md`](./vision/business-model.md) for the synthesis and the recommended structure, and [`research/pricing-and-revenue.md`](./research/pricing-and-revenue.md) for the full research record.
+
+**Decision needed:** pick the pricing structure (A: free + $39 lifetime Pro, B: $4.99/mo + $79 lifetime, C: $29.99 lifetime + marketplace). **Recommendation: A.** Once decided, this becomes `decisions/0008-pricing-model.md`.
+
 ## In flight (need user input)
 
-### 1. Business model
-
-- Subscription (monthly / annual) — standard SaaS, fastest growth.
-- One-time purchase — higher trust, slower growth, common in sim racing tools.
-- Freemium with paid tier (free = play + tweak, paid = editor + community + haptics).
-- Freemium with marketplace (creators sell layouts, we take a cut) — most ambitious, much more backend work.
-
-**Why it matters:** shapes the entire backend design (entitlements, paywalls, account state). The system can be built flexibly to support any of these, but we should pick one before the backend ships. **Recommendation:** design the backend to support all three, but commit to one before launch.
-
-### 2. Layout file format spec
+### 1. Layout file format spec
 
 The exact JSON schema for layouts. Fields:
 
@@ -32,7 +39,7 @@ The exact JSON schema for layouts. Fields:
 
 **Why it matters:** the layout file is the API between phone, PC, and backend. Get it right and the rest is implementation. **TBD — design needed before any layout code is written.**
 
-### 3. WebSocket protocol envelope
+### 2. WebSocket protocol envelope
 
 - Binary vs JSON.
 - Length prefix, schema versioning, error framing.
@@ -41,7 +48,7 @@ The exact JSON schema for layouts. Fields:
 
 **Why it matters:** the hot-path protocol. **TBD — design needed before the relay can speak to the phone.**
 
-### 4. Backend tech stack
+### 3. Backend tech stack
 
 - Language: Rust (axum / actix) vs Go vs Node (Fastify/Nest) vs Python (FastAPI).
 - Database: Postgres + Redis (sessions) is a safe default. Anything else?
@@ -51,7 +58,7 @@ The exact JSON schema for layouts. Fields:
 
 **Why it matters:** the backend is the smallest component in v1 but the most chosen. **TBD — needs research + decision before backend build.**
 
-### 5. Specific Forza version target at launch
+### 4. Specific Forza version target at launch
 
 Forza Horizon 5 and Forza Motorsport (2023) are the targets. But:
 
@@ -63,41 +70,41 @@ Forza Horizon 5 and Forza Motorsport (2023) are the targets. But:
 
 ## Designed but not yet decided (closeable in one round)
 
-### 6. Pairing QR payload schema
+### 5. Pairing QR payload schema
 
 Current sketch: `pair://<pc-id>/<ws-url>?t=<token>&v=1`. Lock the exact format and the version-handling rules.
 
-### 7. Latency measurement + reporting
+### 6. Latency measurement + reporting
 
 How does the phone measure end-to-end latency (touch → game), and where is it shown in the UI? How does the PC relay surface it for debugging?
 
-### 8. Default Forza layouts
+### 7. Default Forza layouts
 
 For v1, how many pre-built Forza layouts do we ship? One (default) + a couple of variants (tournament, casual, drift)? Or a larger starter pack?
 
-### 9. Telemetry-driven UI elements — design assets
+### 8. Telemetry-driven UI elements — design assets
 
 The exact look of the RPM bar, the gear indicator, the tire-temp widget, the lap timer. These need design passes, not just implementation. **Not a code question — a design question.**
 
 ## Defer (won't decide in v1)
 
-### 10. Mac, Linux, Steam Deck support
+### 9. Mac, Linux, Steam Deck support
 
 Out of v1. Re-evaluate after the Windows product is stable.
 
-### 11. iPad / tablet-optimized layouts
+### 10. iPad / tablet-optimized layouts
 
 Out of v1. The phone form factor is the v1 target. Tablets come with v2 if there's demand.
 
-### 12. Console support (Xbox, PlayStation)
+### 11. Console support (Xbox, PlayStation)
 
 Out of v1. Subject to platform policies. The architecture does not preclude it — the PC relay is a thin layer over ViGEmBus, which is Windows-only. A console version would need a different relay.
 
-### 13. AI-assisted layout suggestions
+### 12. AI-assisted layout suggestions
 
 "Give me a safe beginner Forza layout" / "match my real car's wheel feel." Cool. Out of v1, out of v2, possibly v3.
 
-### 14. Physical accessory (phone mount, haptic puck)
+### 13. Physical accessory (phone mount, haptic puck)
 
 A real product, not software. Different business. Defer to a separate roadmap if the software business takes off.
 

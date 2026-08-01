@@ -14,7 +14,7 @@ This folder is the **single source of truth** for the product vision, technical 
 
 | Folder | What lives here |
 | --- | --- |
-| [`vision/`](./vision/) | What we're building and why. The product thesis and the v1/v2/future scope. Start here. |
+| [`vision/`](./vision/) | What we're building, why it wins, the v1/v2/future scope, and how it makes money. Start here. |
 | [`research/`](./research/) | Competitive landscape, technology evaluations, and the telemetry spec survey that backs every major decision. |
 | [`architecture/`](./architecture/) | The three-component system (PC relay, backend, phone app) and the contracts between them. |
 | [`decisions/`](./decisions/) | Numbered decision records (ADR-style). Each captures one locked decision, the alternatives, and the reasoning. |
