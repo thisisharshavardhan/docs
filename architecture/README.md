@@ -57,6 +57,11 @@ If we get this right, the rest of the system is implementation. The current thin
 - [`components.md`](./components.md) — what each component owns, in detail
 - [`data-flow.md`](./data-flow.md) — how data moves between components, in the three main scenarios (pairing, play, telemetry)
 - [`pairing-and-auth.md`](./pairing-and-auth.md) — the pairing protocol and the auth model
+- [`layout-file-format.md`](./layout-file-format.md) — the `.layout.json` schema
+- [`websocket-protocol.md`](./websocket-protocol.md) — the hot-path wire format
+- [`backend.md`](./backend.md) — backend tech stack (Go, Postgres, Clerk, Fly, Tigris)
+- [`forza-version-target.md`](./forza-version-target.md) — which Forza builds v1 supports
+- [`development-workflow.md`](./development-workflow.md) — Linux-dev / Windows-deploy workflow, VM setup, cross-compile, test matrix
 
 ## Design principles (inform the whole system)
 
