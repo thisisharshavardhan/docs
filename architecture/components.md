@@ -1,0 +1,111 @@
+---
+title: System Architecture — Components
+status: draft
+last-updated: 2026-08-01
+---
+
+# Components
+
+What each of the three components owns, and what it does **not** own. Boundary discipline is what makes the system extensible.
+
+## PC Relay (Rust, Windows)
+
+### Owns
+
+- **Virtual Xbox 360 controller** via the LizardByte-forked ViGEmBus, wrapped by `vigem-rust`. Owns the driver's lifecycle (install on first run, update, uninstall on app removal).
+- **Local WebSocket server** that the phone connects to over the LAN. Owns the port, the protocol, the handshake.
+- **QR code generator** that encodes a one-time pairing token + the local address.
+- **Pairing token validation** — short-lived, scoped to the local network, optionally exchanged with the backend for account-bound pairing.
+- **Forza telemetry listener** (v1) — UDP socket on `127.0.0.1:5300`, parses the Forza "sled" packet, normalizes to `TelemetryFrame`, forwards to the connected phone.
+- **Layout executor** — receives input events from the phone, maps them to virtual Xbox input events per the active layout's mapping rules.
+- **Process detection** — knows whether Forza is running, which game is the active layout's target, and surfaces that to the phone so the UI can show the right state.
+- **Auto-update** — a small, signed updater. The driver update is a separate, more careful flow.
+- **Crash safety** — if it dies mid-game, the virtual gamepad must release cleanly so the user is not stuck with a phantom controller.
+- **Tray UI** — minimal. Show status, current game, latency. Almost no settings.
+
+### Does **not** own
+
+- Account storage (backend's job).
+- Layout content beyond the active one (backend stores, phone produces/edits).
+- Rendering or visualization of anything (phone's job).
+- Game logic (the game's job).
+
+### Constraints
+
+- **Memory:** <50MB RAM at idle, <150MB during a session.
+- **CPU:** <1% at idle, <5% during a session on a modern quad-core.
+- **Install size:** <30MB executable, plus the signed `vigembus.sys`.
+- **Cold start:** <2 seconds to "ready to pair" state.
+- **Single binary.** No external runtime. No Electron. No Node.
+
+## Phone App (Flutter, iOS + Android)
+
+### Owns
+
+- **The controller UI** — the wheel, pedals, paddles, buttons, HUD. The thing the user actually touches.
+- **Touch and sensor input** — captures pointer events on the wheel/pedals, runs sensitivity / deadzone / curve math, emits Xbox-input-shaped events.
+- **WebSocket client** to the PC relay. Owns the connection lifecycle, heartbeat, reconnection, latency measurement.
+- **Layout library UI** — list, search, download, activate layouts.
+- **Tweak UI** (v1) — sensitivity, deadzone, pedal curve, invert, color theme. Per-layout overrides.
+- **Layout editor** (v2) — drag, drop, resize, rotate, snap, per-control mapping.
+- **QR scanner** for pairing.
+- **Account / subscription UI** (calls into backend).
+- **Telemetry rendering** — RPM bar, gear indicator, speed, tire temps. All derived from the `TelemetryFrame` stream the PC forwards.
+- **Settings storage** — calibration, layout preferences, last-used layout, all on-device first, sync to backend if logged in.
+
+### Does **not** own
+
+- Any direct knowledge of how to read Forza's telemetry. The PC does that.
+- Account data. The backend is the source of truth; the phone caches.
+- Driver / kernel-level anything.
+
+### Constraints
+
+- **Cold start:** <300ms from app tap to live controller.
+- **Input latency:** <20ms one-way phone-to-PC on typical home Wi-Fi.
+- **Frame rate:** 60fps sustained for the live controller UI during gameplay.
+- **Binary size:** <30MB iOS IPA, <20MB Android APK, as a v1 target.
+- **Memory:** <150MB during a session.
+- **No background CPU drain** when not in a session.
+
+## Backend (stack TBD)
+
+### Owns (v1)
+
+- **Identity** — email + Google + Apple sign-in. JWT or session token issued to clients.
+- **User profile** — display name, avatar, account ID.
+- **Layout metadata store** — `layout_id`, author, game, version, visibility (private / public), description, download count, rating. **Not** the binary layout blob in v1; the phone stores layouts locally and the backend indexes them.
+- **Telemetry / product analytics** — install counts, session starts, game activations, crash reports.
+- **Auto-update channel** for the PC relay. The PC polls for the latest signed build.
+
+### Owns (v2+)
+
+- **Layout marketplace** — upload, browse, search, rate, comment.
+- **Subscriptions / payments** (when business model is decided) — likely Stripe.
+- **Cloud sync** of layouts, calibration, settings across the user's devices.
+
+### Does **not** own
+
+- Any real-time control. The hot path is phone ↔ PC, full stop.
+- Game-specific logic. Layouts reference games by ID; the backend doesn't know what a Forza is.
+- Driver distribution (signed with our cert, shipped in the installer).
+
+### Constraints
+
+- **Latency budget for the hot path:** none — it is not on the hot path.
+- **Latency budget for cold-path calls:** <500ms p95 for layout metadata, <1s p95 for auth.
+- **Uptime target:** 99.5% (it's a cloud-soft service; one-hour outages are not catastrophic).
+- **Region:** single region at launch, multi-region only if the user base demands it.
+
+## The contract between them
+
+| Contract | Producer | Consumer | Format (current thinking) |
+| --- | --- | --- | --- |
+| **Phone ↔ PC WebSocket protocol** | Phone (input), PC (telemetry) | Phone (telemetry), PC (input) | Binary, length-prefixed, schema-versioned. **TBD — see [`open-questions.md`](../open-questions.md).** |
+| **Layout file format** | Phone (editor v2), Backend (curated v1) | Phone (renderer), PC (executor) | JSON, versioned, schema-validated. **TBD — see [`open-questions.md`](../open-questions.md).** |
+| **Phone ↔ Backend API** | Both | Both | REST or gRPC. **TBD stack.** |
+| **PC ↔ Backend API** | Both | Both | Same API as phone. Auth via device token issued at first run. |
+| **Forza UDP packet** | Forza | PC | 324 bytes, fixed format. Documented; see [`../research/telemetry-specs.md`](../research/telemetry-specs.md). |
+| **ViGEmBus IOCTL** | PC | ViGEmBus driver | C struct. Handled by `vigem-rust`. |
+
+The phone-to-PC protocol and the layout file format are the two contracts that most need careful design. Everything else is routine.
