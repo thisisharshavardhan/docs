@@ -52,7 +52,7 @@ These are mentioned so future-you doesn't wonder why there are two old code fold
 ## Three-line project summary
 
 1. **Phone app** (iOS + Android, Flutter) — rotating steering wheel, pedals, paddles, telemetry HUD, layout picker.
-2. **PC relay** (Rust, Windows) — virtual Xbox 360 controller via ViGEmBus, reads Forza telemetry over UDP, ships touch events to the game.
+2. **PC relay** (Rust, Windows) — virtual Xbox 360 controller via HIDMaestro, reads Forza telemetry over UDP, ships touch events to the game.
 3. **Backend** — auth, layout store, payments, accounts. v1 is minimal; v2 adds marketplace.
 
 ## How this doc set evolves

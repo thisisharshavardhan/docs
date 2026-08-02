@@ -233,7 +233,7 @@ This is where the layout meets the game. The `binding` block says "this control'
 | `DPAD_UP`, `DPAD_DOWN`, `DPAD_LEFT`, `DPAD_RIGHT` | D-pad. |
 | `START`, `BACK`, `GUIDE` | System. |
 
-`xboxInput` is a single source of truth — no platform suffix. The PC relay translates to XInput on the way to ViGEmBus. iOS / Android control names don't leak into the format.
+`xboxInput` is a single source of truth — no platform suffix. The PC relay submits this directly to HIDMaestro, which surfaces to XInput on Windows. iOS / Android control names don't leak into the format.
 
 #### `curve` types
 

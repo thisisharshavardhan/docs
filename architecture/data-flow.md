@@ -62,8 +62,8 @@ sequenceDiagram
     Ph->>Ph: layout engine — binding, curves, deadzones, wheel accumulator
     Ph->>Ph: compute final GamepadState
     Ph->>PC: GamepadState (binary frame, 14 bytes)
-    PC->>PC: submit to ViGEmBus (no transformation)
-    PC->>Ga: XInput submit (via ViGEmBus driver)
+    PC->>PC: submit to HIDMaestro (no transformation)
+    PC->>Ga: XInput submit (via HIDMaestro driver)
   end
 
   loop 60 Hz (game-side telemetry rate)
@@ -82,7 +82,7 @@ sequenceDiagram
 **Key properties:**
 
 - **The phone is the controller.** All layout binding, curve math, deadzone handling, wheel accumulation, and pedal pressure mapping happens on the phone. The phone emits the final `GamepadState`.
-- **The PC is a transparent bridge.** It receives `GamepadState` and submits it byte-for-byte to ViGEmBus. No translation. No math. No layout knowledge.
+- **The PC is a transparent bridge.** It receives `GamepadState` and submits it byte-for-byte to HIDMaestro. No translation. No math. No layout knowledge.
 - **Two unidirectional streams** over a single WebSocket: phone→PC for `GamepadState`, PC→phone for `TelemetryFrame`. Bidirectional WS is fine; the streams are just logically separate.
 - **`GamepadState` frames** are emitted at touch rate — up to 120Hz on modern phones, usually throttled to 60–120Hz before send. Each frame is 14 bytes; at 120Hz that's 1.7KB/s.
 - **`TelemetryFrame` frames** arrive at the game-side rate (60Hz for Forza). Each frame is 50 bytes; at 60Hz that's 3KB/s.

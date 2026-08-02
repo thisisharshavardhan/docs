@@ -42,7 +42,7 @@ The version that proves the bundle works and gives us our first paying users.
   - QR-pairing with the PC
   - **Platform note**: iOS is best-effort — the Flutter developer has occasional Mac access only. If iOS slips, v1 launches Android-only and iOS follows in v2. See [`../architecture/development-workflow.md`](../architecture/development-workflow.md) for the team-and-platform story.
 - **PC relay (Rust, Windows)**
-  - ViGEmBus virtual Xbox 360 controller
+  - HIDMaestro virtual Xbox 360 controller (user-mode; no kernel driver, no EV cert needed)
   - Local WebSocket server for the phone
   - Pairing via QR with short-lived token
   - Reads Forza UDP Data Out (port 5300) at 60Hz, forwards to phone
@@ -51,7 +51,7 @@ The version that proves the bundle works and gives us our first paying users.
   - Account creation / login (email + Google + Apple)
   - Layout metadata store (so "my layouts" follows the user across devices)
   - Telemetry for product analytics
-- **Driver signing** — EV code-signing cert so the ViGEmBus driver installs cleanly on Win 11 24H2+
+- **Driver signing** — not needed. HIDMaestro is user-mode and self-signed into Root + TrustedPublisher during install. The EXE is signed with Azure Artifact Signing ($9.99/mo).
 - **Forza Horizon 5 + Forza Motorsport** as the only supported games at launch
 
 ### Explicitly out of scope (v1)

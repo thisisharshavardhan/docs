@@ -84,8 +84,8 @@ pub trait VirtualGamepad: Send {
 
 #[cfg(target_os = "windows")]
 pub struct WindowsGamepad {
-    client: vigem_client::Client,
-    target: vigem_client::Xbox360Target,
+    client: hidmaestro::Client,           // our Rust FFI binding
+    target: hidmaestro::Xbox360Target,
 }
 
 #[cfg(target_os = "linux")]
@@ -93,7 +93,7 @@ pub struct LinuxGamepad {
     uinput_file: std::fs::File,
 }
 
-impl VirtualGamepad for WindowsGamepad { /* wraps vigem-rust */ }
+impl VirtualGamepad for WindowsGamepad { /* wraps our HIDMaestro FFI binding */ }
 impl VirtualGamepad for LinuxGamepad  { /* writes to /dev/uinput */ }
 ```
 
@@ -102,7 +102,7 @@ impl VirtualGamepad for LinuxGamepad  { /* writes to /dev/uinput */ }
 ```mermaid
 graph LR
   Code["Rust relay code<br/>(Linux + Windows)"] --> Trait["VirtualGamepad trait<br/>(in relay-core)"]
-  Trait --> Windows["WindowsGamepad<br/>vigem-rust + ViGEmBus.sys"]
+  Trait --> Windows["WindowsGamepad<br/>HIDMaestro FFI (user-mode DLL)"]
   Trait --> Linux["LinuxGamepad<br/>/dev/uinput"]
   Windows --> WinGame["Forza on Windows"]
   Linux --> LinuxGame["Any Linux game<br/>or Steam Input test"]
@@ -157,7 +157,7 @@ Three options, in order of how easy they are:
 
 | Tool | What it does | Verdict |
 | --- | --- | --- |
-| **`cargo-zigbuild`** (uses Zig as the linker) | Cross-compile Rust to Windows from Linux without Wine or a Windows install. Robust for crates with C/C++ deps (which `vigem-rust` will pull in via FFI). | **Recommended.** Easiest, most reliable in 2026. |
+| **`cargo-zigbuild`** (uses Zig as the linker) | Cross-compile Rust to Windows from Linux without Wine or a Windows install. Robust for crates with C/C++ deps (which our HIDMaestro FFI will pull in). | **Recommended.** Easiest, most reliable in 2026. |
 | `cross` (Docker-based) | Runs the Windows toolchain in a Docker container. Slower (container overhead), but very robust. | Good fallback if `cargo-zigbuild` hits a snag. |
 | Raw `cargo build --target x86_64-pc-windows-gnu` | Manual setup, requires the Windows GCC toolchain + linker. | Pain. Avoid. |
 

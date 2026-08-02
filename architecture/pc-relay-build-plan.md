@@ -10,7 +10,7 @@ The actual build sequence for the Windows PC relay: module structure, the traits
 
 > **This is the "how", not the "what".** The *what* lives in [`./components.md`](./components.md), [`./layout-file-format.md`](./layout-file-format.md), [`./websocket-protocol.md`](./websocket-protocol.md), [`./backend.md`](./backend.md), [`./forza-version-target.md`](./forza-version-target.md), [`./development-workflow.md`](./development-workflow.md). Read those first; this doc assumes them.
 
-> **Architecture note (decision 0010)**: the phone is the controller; the PC is a transparent bridge. The phone sends final `GamepadState` over WebSocket; the PC submits it byte-for-byte to ViGEmBus. No translation, no math, no layout logic on the PC side. See [`../decisions/0010-input-architecture.md`](../decisions/0010-input-architecture.md).
+> **Architecture note (decision 0010)**: the phone is the controller; the PC is a transparent bridge. The phone sends final `GamepadState` over WebSocket; the PC submits it byte-for-byte to HIDMaestro. No translation, no math, no layout logic on the PC side. See [`../decisions/0010-input-architecture.md`](../decisions/0010-input-architecture.md).
 
 > **Owner**: you (the project lead). The teammate owns the Flutter app, including the **layout engine** (binding resolver, curve math, deadzone math, wheel accumulator, pedal pressure mapper). The WebSocket protocol is the seam between your work and theirs.
 
@@ -18,7 +18,7 @@ The actual build sequence for the Windows PC relay: module structure, the traits
 
 | | |
 | --- | --- |
-| **Tech** | Rust (stable, edition 2024), `tokio`, `tokio-tungstenite` for the WS server, `vigem-rust` for the virtual gamepad, `serde` for protocol types, `windows` crate for installer + signing. |
+| **Tech** | Rust (stable, edition 2024), `tokio`, `tokio-tungstenite` for the WS server, **HIDMaestro** (via our Rust FFI binding) for the virtual gamepad, `serde` for protocol types, `windows` crate for installer + signing. |
 | **Workspace layout** | One Cargo workspace, **5 crates** (down from 6 — `relay-layout` is gone). Each crate independently testable. |
 | **Phases** | 6 phases, sequential. Most have a runnable artifact at the end. |
 | **Linux-dev / Windows-deploy** | The PC is a thin bridge. Linux impl writes to `/dev/uinput` for testing. `cargo zigbuild` produces the .exe. |
@@ -46,7 +46,7 @@ PC-SOFTWARE/                                   # workspace root
 │   ├── relay-virtual-gamepad/                 # VirtualGamepad trait + impls
 │   │   ├── src/
 │   │   │   ├── lib.rs                         # the trait
-│   │   │   ├── windows.rs                     # #[cfg(windows)] - vigem-rust
+│   │   │   ├── windows.rs                     # #[cfg(windows)] - HIDMaestro FFI binding (VigemGamepad behind `vigem-fallback` feature)
 │   │   │   └── linux.rs                       # #[cfg(linux)]   - /dev/uinput
 │   │   └── tests/
 │   │
@@ -93,7 +93,7 @@ pub trait VirtualGamepad: Send {
 }
 ```
 
-`GamepadState` is the full XInput state at one instant (16 button bits + 2 analog triggers + 4 stick values). The Linux impl writes it as a single `EV_SYN` event to `/dev/uinput`. The Windows impl translates to ViGEmBus `XGamepad` and submits.
+`GamepadState` is the full XInput state at one instant (16 button bits + 2 analog triggers + 4 stick values). The Linux impl writes it as a single `EV_SYN` event to `/dev/uinput`. The Windows impl translates to HIDMaestro's gamepad state and submits.
 
 The PC does **not** compute this state — the phone does, and sends it over WebSocket. The PC just forwards it to the OS.
 
@@ -181,7 +181,7 @@ gantt
 
 ### Phase 4 — Windows integration (1–2 weeks)
 
-**What**: The Windows `VirtualGamepad` impl using `vigem-rust` for real. The driver install / update flow (signed with our EV cert). The Windows installer (WiX or NSIS). Auto-update channel. Windows tray icon (status, latency, current game). Windows-specific config dir.
+**What**: The Windows `VirtualGamepad` impl using our **HIDMaestro FFI binding** for real. The driver install (HIDMaestro is user-mode, self-signed during install — no EV cert). The Windows installer (WiX 4). Auto-update channel via `self_update`. Windows tray icon (status, latency, current game). Windows-specific config dir.
 
 **Deliverable**: The `pc-game-controller-setup.exe` installs the driver, drops the binary in `Program Files`, creates a tray icon, and pairs. A user with no Windows dev knowledge goes from download to working in under 5 minutes.
 
@@ -230,7 +230,7 @@ The teammate owns the Flutter app, including the **layout engine** (file format 
 | When | You (relay) | Teammate (Flutter) |
 | --- | --- | --- |
 | Before Phase 1 | Lock protocol spec, scaffold the workspace | Read specs, set up Flutter project, hello-world app that talks to a mock WS server |
-| Phase 1 | WebSocket server + pairing + GamepadState → ViGEmBus | Wire Flutter `web_socket_channel`, build Pair / PairAck / session UI |
+| Phase 1 | WebSocket server + pairing + GamepadState → HIDMaestro | Wire Flutter `web_socket_channel`, build Pair / PairAck / session UI |
 | Phase 2 | Forza telemetry source + parser | Build the layout engine in Dart (file format parser, binding resolver, curve math, deadzone math, wheel accumulator, pedal pressure) + the rotating wheel widget + pedal widget + paddle widget |
 | Phase 3 | Telemetry stream over WS | Wire the telemetry HUD. Build the layout selector. |
 | Phase 4 | Windows install + signing | App Store / Play Store submission. iOS best-effort. |
@@ -254,20 +254,30 @@ Add 2–3 weeks of buffer for life happening. **A late-Q3 / early-Q4 v1 is reali
 
 This is about 2–3 weeks faster than the original 9–12 week estimate, because roughly 40% of the Rust code (layout parsing, binding, curves, deadzones, wheel accumulator) has moved to the phone.
 
-## What to ship as v0.1 first
+## What to ship as v0.1 first (HIDMaestro-aware)
 
-Before doing the full 8-week build, ship a **v0.1 spike** in 1–2 weeks that proves the riskiest parts of the architecture:
+Before doing the full 8-week build, ship a **v0.1 spike** in 1–2 weeks that proves ~80% of the architecture. The spike runs on **Linux** — HIDMaestro is Windows-only, so the v0.1 spike uses a `MockGamepad` (logs the received state) instead of a real virtual gamepad. The real HIDMaestro binding is verified in Phase 4 on a Windows VM.
 
 1. A minimal Rust binary that:
-   - Listens on a port
+   - Listens on `127.0.0.1:9876` (LAN)
    - Accepts a WebSocket
-   - Submits a fixed `GamepadState` to a virtual gamepad every 100ms
-2. A minimal Flutter app that:
-   - Connects to that WebSocket
-   - Sends a hard-coded `GamepadState` (e.g. "press A" alternating)
-   - Sees the relay log the submitted states
+   - Completes the `Pair` / `PairAck` handshake
+   - Receives `GamepadState` frames and feeds them to a `MockGamepad` (logs each call)
+2. A minimal Rust mock client that:
+   - Connects to the relay's WebSocket
+   - Sends a hard-coded `GamepadState` ("press A" then "release A") at 10Hz for 5 seconds
+   - Logs what the relay received
+3. Unit + integration tests (`cargo-nextest`) — frame round-trip, mock gamepad, protocol parser.
+4. Cross-compile to Windows: `cargo zigbuild --target x86_64-pc-windows-gnu -p relay-bin` produces a `.exe`.
+5. CI workflow: Linux `ci.yml` running fmt + clippy + nextest + (optionally) cargo-llvm-cov.
 
-If this spike works, the architecture is real. If it doesn't, better to find out in week 2 than week 10.
+**What the spike proves**: cargo workspace structure, both traits well-shaped, the WebSocket protocol framing, the bytemuck zero-copy cast, the cross-compile pipeline, the test setup, the CI gates.
+
+**What the spike does NOT prove**: HIDMaestro submission (Windows-only), Forza telemetry parsing (needs the real game), the Windows installer / signing (Phase 4).
+
+**What the spike does NOT need**: a Flutter app (the teammate hasn't started yet — the mock client is a Rust binary). A virtual gamepad submission (MockGamepad is enough on Linux).
+
+If the spike works, the architecture is real. If it doesn't, better to find out in week 2 than week 10.
 
 ## TBDs for the user
 

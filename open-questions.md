@@ -83,7 +83,7 @@ Out of v1. The phone form factor is the v1 target. Tablets come with v2 if there
 
 ### 11. Console support (Xbox, PlayStation)
 
-Out of v1. Subject to platform policies. The architecture does not preclude it — the PC relay is a thin layer over ViGEmBus, which is Windows-only. A console version would need a different relay.
+Out of v1. Subject to platform policies. The architecture does not preclude it — the PC relay is a thin layer over HIDMaestro, which is Windows-only. A console version would need a different relay.
 
 ### 12. AI-assisted layout suggestions
 

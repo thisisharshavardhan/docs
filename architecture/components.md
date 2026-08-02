@@ -12,11 +12,11 @@ What each of the three components owns, and what it does **not** own. Boundary d
 
 ### Owns
 
-- **Virtual Xbox 360 controller** via the LizardByte-forked ViGEmBus, wrapped by `vigem-rust`. Owns the driver's lifecycle (install on first run, update, uninstall on app removal).
+- **Virtual Xbox 360 controller** via **HIDMaestro** (UMDF2 user-mode). Owns the driver's lifecycle (install on first run, update, uninstall on app removal). See [decision 0011](../decisions/0011-hidmaestro-virtual-gamepad.md).
 - **Local WebSocket server** that the phone connects to over the LAN. Owns the port, the protocol, the handshake.
 - **QR code generator** that encodes a one-time pairing token + the local address.
 - **Pairing token validation** — short-lived, scoped to the local network, optionally exchanged with the backend for account-bound pairing.
-- **Gamepad state submitter** — receives `GamepadState` frames from the phone and submits them byte-for-byte to ViGEmBus. **No translation, no math — just forwards** (per [decision 0010](../decisions/0010-input-architecture.md)).
+- **Gamepad state submitter** — receives `GamepadState` frames from the phone and submits them byte-for-byte to HIDMaestro. **No translation, no math — just forwards** (per [decision 0010](../decisions/0010-input-architecture.md) and [decision 0011](../decisions/0011-hidmaestro-virtual-gamepad.md)).
 - **Forza telemetry listener** (v1) — UDP socket on `127.0.0.1:5300`, parses the Forza "sled" packet, normalizes to `TelemetryFrame`, forwards to the connected phone.
 - **Process detection** — knows whether Forza is running, which game is the active layout's target, and surfaces that to the phone so the UI can show the right state.
 - **Auto-update** — a small, signed updater. The driver update is a separate, more careful flow.
@@ -110,6 +110,6 @@ These numbers are realistic for the new stack (tokio + tokio-tungstenite + HIDMa
 | **Phone ↔ Backend API** | Both | Both | REST or gRPC. **TBD stack.** |
 | **PC ↔ Backend API** | Both | Both | Same API as phone. Auth via device token issued at first run. |
 | **Forza UDP packet** | Forza | PC | 324 bytes, fixed format. Documented; see [`../research/telemetry-specs.md`](../research/telemetry-specs.md). |
-| **ViGEmBus IOCTL** | PC | ViGEmBus driver | C struct. Handled by `vigem-rust`. |
+| **HIDMaestro IOCTL** | PC | HIDMaestro driver | C struct. Handled by our Rust FFI binding in `relay-virtual-gamepad::HidMaestroGamepad`. |
 
 The phone-to-PC protocol and the layout file format are the two contracts that most need careful design. Everything else is routine.

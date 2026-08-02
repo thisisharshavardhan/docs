@@ -15,14 +15,14 @@ The system has three components and one shared contract. This document is the hi
 ```mermaid
 graph LR
   Phone["<b>Phone App</b><br/>Flutter, iOS + Android<br/>Wheel UI / Pedals / Paddles<br/>Telemetry HUD / Layout picker"]
-  PC["<b>PC Relay</b><br/>Rust, Windows<br/>ViGEmBus virtual Xbox 360<br/>WS server / QR / Forza UDP / Layout executor"]
+  PC["<b>PC Relay</b><br/>Rust, Windows<br/>HIDMaestro virtual Xbox 360<br/>WS server / QR / Forza UDP / Layout executor"]
   Backend["<b>Backend</b><br/>TBD stack<br/>Auth / accounts<br/>Layout metadata store (v2: marketplace, subs)"]
   Forza["<b>Forza</b><br/>Game binary<br/>XInput consumer<br/>UDP :5300 telemetry source"]
 
   Phone <-->|"WS (LAN) - input + telemetry"| PC
   Phone <-->|"HTTPS - auth, layouts"| Backend
   PC <-->|"HTTPS - device auth, updates"| Backend
-  PC -->|"XInput submit (via ViGEmBus)"| Forza
+  PC -->|"XInput submit (via HIDMaestro)"| Forza
   PC <-->|"UDP read - Forza Data Out"| Forza
 
   classDef phone fill:#dbeafe,stroke:#1d4ed8,color:#000

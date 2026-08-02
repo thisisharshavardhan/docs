@@ -13,7 +13,7 @@ The wire format that runs over the WebSocket between the phone app and the PC re
 > - [`./data-flow.md`](./data-flow.md) — pairing and play scenarios
 > - [`./pairing-and-auth.md`](./pairing-and-auth.md) — how the WebSocket itself is opened
 >
-> **Architecture decision**: the phone is the controller; the PC is a transparent bridge. The phone sends final `GamepadState`; the PC submits it byte-for-byte to ViGEmBus. See [`../decisions/0010-input-architecture.md`](../decisions/0010-input-architecture.md).
+> **Architecture decision**: the phone is the controller; the PC is a transparent bridge. The phone sends final `GamepadState`; the PC submits it byte-for-byte to HIDMaestro (see [decision 0011](../decisions/0011-hidmaestro-virtual-gamepad.md)). See [`../decisions/0010-input-architecture.md`](../decisions/0010-input-architecture.md).
 
 ## Design goals
 
@@ -88,7 +88,7 @@ JSON payload, UTF-8. Used for the handshake, errors, and rare control operations
 
 ## Hot path: input frames
 
-The phone applies the layout, curves, deadzones, and all controller logic on its side. The result is a final `GamepadState` — the exact state the game should see. The phone sends this state to the PC, which submits it to ViGEmBus without modification. (See [decision 0010](../decisions/0010-input-architecture.md) for the rationale.)
+The phone applies the layout, curves, deadzones, and all controller logic on its side. The result is a final `GamepadState` — the exact state the game should see. The phone sends this state to the PC, which submits it to HIDMaestro without modification. (See [decision 0010](../decisions/0010-input-architecture.md) for the rationale.)
 
 ```
 Type byte:    0x01
@@ -124,7 +124,7 @@ Per-frame size: 14 bytes (3 header + 11 data). At 120Hz: 1.7KB/s. Trivial.
 0x8000  Y
 ```
 
-Matches the XInput `GAMEPAD` struct exactly. The PC can submit this state to ViGEmBus without any translation.
+Matches the XInput `GAMEPAD` struct exactly. The PC can submit this state to HIDMaestro without any translation.
 
 ### Why the phone does the math (decision 0010)
 
@@ -295,8 +295,8 @@ sequenceDiagram
   loop while user drives
     Ph->>Ph: touch + sensor → layout engine → curves → final state
     Ph->>PC: GamepadState (binary, 14 bytes)
-    PC->>PC: submit to ViGEmBus (no transformation)
-    PC->>Ga: XInput via ViGEmBus
+    PC->>PC: submit to HIDMaestro (no transformation)
+    PC->>Ga: XInput via HIDMaestro
 
     Ga-->>PC: UDP telemetry
     PC->>PC: parse + normalize
@@ -347,7 +347,7 @@ The MAC adds 4 bytes per frame. Total hot-path size: 14 + 4 = 18 bytes per `Game
 
 ### `GamepadState` — driving forward, full throttle
 
-This is what the phone sends *after* the layout engine, curves, and deadzones have all been applied. The PC receives this and submits it byte-for-byte to ViGEmBus.
+This is what the phone sends *after* the layout engine, curves, and deadzones have all been applied. The PC receives this and submits it byte-for-byte to HIDMaestro.
 
 ```
 Offset  Bytes                Field          Value
@@ -367,7 +367,7 @@ Offset  Bytes                Field          Value
 
 Total: 17 bytes (3 header + 14 data). At 120Hz: 2.0KB/s. Tiny.
 
-Note: this is a *post-layout, post-curve* state. The phone has already applied the layout binding, the exponential curve on the throttle pedal, and the wheel rotation math. The PC receives this state and submits it byte-for-byte to ViGEmBus.
+Note: this is a *post-layout, post-curve* state. The phone has already applied the layout binding, the exponential curve on the throttle pedal, and the wheel rotation math. The PC receives this state and submits it byte-for-byte to HIDMaestro.
 
 ### `TelemetryFrame` — car in 4th gear at 180 km/h
 
@@ -414,7 +414,7 @@ Total: 53 bytes. At 60Hz: 3.2KB/s.
 - Use `tokio-tungstenite` for the WebSocket.
 - Use `tokio_util::codec::Framed` for the binary stream with a custom `Decoder` that splits each WebSocket binary message into `(type, version, payload)`.
 - Text messages get parsed as JSON via `serde_json`.
-- For 60-120Hz `GamepadState` receive: just call `vigem_client::Xbox360Target::update(&gamepad_state)` on each frame. No batching, no math.
+- For 60-120Hz `GamepadState` receive: just call `HidMaestroGamepad::submit_state(&gamepad_state)` on each frame. No batching, no math.
 - For 60Hz telemetry: the Forza UDP listener pumps into an mpsc channel; the WS task forwards.
 
 ### Dart (phone app)
