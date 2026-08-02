@@ -149,11 +149,13 @@ gantt
 
 **Test**: `cargo test` from Linux. The Linux `uinput` impl actually registers a virtual Xbox controller; `jstest` or Steam Input test view sees it.
 
-### Phase 1 — WebSocket + GamepadState submission (1–2 weeks)
+### Phase 1 — WebSocket + GamepadState submission (1–2 weeks) ✅ done
 
 **What**: The `relay-core` crate's WebSocket server, the frame codec (binary + text), the pairing flow (Pair / PairAck / PairReject), session state, heartbeat. The `GamepadState` frame parser. The submit-to-virtual-gamepad pipeline.
 
 **Deliverable**: The binary listens on a port, shows a QR code in stdout, accepts a WebSocket from a mock phone client, completes pairing, receives `GamepadState` frames, and submits them to the virtual gamepad. **End-to-end on Linux**: the mock client can drive a Linux game through the relay.
+
+**Status (v0.2, 2026-08-02)**: Real async WS server with multi-session support (one `tokio::spawn` per connection). `TokenWhitelist` validates Pair tokens (rejects unknown/expired with `PairReject` + fatal `Error`). `LayoutActivate` (text JSON) and `LayoutActivated` ack frame. `HeartbeatPing` → `HeartbeatPong` with measured RTT. Real QR via the `qrcode` crate. Per-session `Arc<Session>` with atomic counters. 25 tests pass; e2e verified (30/30 GamepadStates flow, 3 heartbeats, clean session close).
 
 **Test**: Integration test (`tests/pairing_e2e.rs`) runs a mock phone client. Asserts the PairAck includes the agreed version, capabilities, and installed layouts. Plus a real Linux-game smoke test (jstest or Steam Input test view).
 
