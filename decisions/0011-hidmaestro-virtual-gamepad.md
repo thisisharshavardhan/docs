@@ -91,13 +91,15 @@ A new option appeared: **HIDMaestro** ([github.com/hifihedgehog/HIDMaestro](http
 
 - **Update build plan.** Phase 0/1 still trait-only. Phase 4 (Windows integration) now writes the HIDMaestro binding instead of just wiring `vigem-rust`. Time estimate unchanged (~1-2 weeks for the binding work).
 - **Update docs that referenced ViGEmBus.** Mostly cosmetic — replace "ViGEmBus" with "HIDMaestro" in build plan, components, etc. The `VirtualGamepad` trait name stays the same.
+- **Bundle the driver payload in the relay binary.** `HIDMaestro.Core.dll` is embedded via `include_bytes!` and extracted to `%ProgramData%\PCGameController\HIDMaestro\` on first run (elevated). The relay calls `HMContext.InstallDriver()` via the Win32 CLR Hosting API. **The user never installs a driver separately** — `relay.exe` is the only thing on disk. See `crates/relay-virtual-gamepad/src/hidmaestro/installer.rs`.
 
 ## What this commits us to
 
-- The `HidMaestroGamepad` Windows impl (the Rust binding).
-- Self-signed installation of HIDMaestro's signed artifacts during the install.
+- The `WindowsGamepad` Windows impl (the Rust binding).
+- Self-contained driver install: `relay.exe` embeds `HIDMaestro.Core.dll` and installs the driver on first run. No separate MSI step, no user-facing installer dance.
 - A 90-day grace period where `VigemGamepad` is still available as a `#[cfg]`-gated fallback.
 - v1 ships with HIDMaestro as the only Windows impl enabled by default; the ViGEmBus fallback is build-time opt-in (`--features vigem-fallback`).
+- The relay requires **Administrator elevation on first run** (only) so the install can write to `HKLM` and the DriverStore. Subsequent runs work without elevation.
 
 ## What this does NOT commit us to
 
